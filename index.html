@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FletesX — Un solo panel para tu flota y tus terceros</title>
+<meta name="description" content="FletesX es el centro de control para operadores de carga: coordina flota propia y subcontratada, rastrea cada viaje y captura la evidencia que tus auditorías exigen — todo desde un solo panel." />
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/icon.png" />
+<meta property="og:title" content="FletesX — Un solo panel para tu flota y tus terceros" />
+<meta property="og:description" content="Centro de control para operadores de carga. Flota propia y terceros, en un solo lugar." />
+<meta property="og:type" content="website" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --navy-darkest: #050d22;
+    --navy-deep:    #0a1838;
+    --navy:         #122a5c;
+    --navy-soft:    #1e3b78;
+    --orange:       #f57f20;
+    --orange-hot:   #ff8c2e;
+    --amber:        #fbb040;
+    --cream:        #f5efe2;
+    --cream-dim:    rgba(245, 239, 226, 0.72);
+    --cream-mute:   rgba(245, 239, 226, 0.45);
+    --line:         rgba(245, 239, 226, 0.12);
+    --whatsapp:     #25D366;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy-darkest);
+    color: var(--cream);
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Atmospheric background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 80% 15%, rgba(245, 127, 32, 0.22), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 10% 75%, rgba(30, 59, 120, 0.55), transparent 65%),
+      radial-gradient(ellipse 90% 60% at 50% 100%, rgba(245, 127, 32, 0.08), transparent 70%),
+      linear-gradient(170deg, #050d22 0%, #0a1838 45%, #050d22 100%);
+    z-index: -2;
+  }
+
+  /* Subtle grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.55;
+    mix-blend-mode: overlay;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px;
+    position: relative;
+  }
+
+  /* Header */
+  header { padding: 32px 0 0; }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .logo-shell {
+    background: var(--cream);
+    padding: 9px 16px 9px 14px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.08) inset,
+      0 12px 30px -10px rgba(245, 127, 32, 0.35);
+  }
+
+  .logo-wordmark {
+    height: 38px;
+    width: auto;
+    display: block;
+  }
+
+  .header-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream-mute);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-meta .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 12px var(--orange);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* HERO */
+  .hero { padding: 90px 0 100px; position: relative; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--orange);
+  }
+
+  h1 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin-bottom: 36px;
+    max-width: 14ch;
+  }
+
+  h1 .accent {
+    color: var(--orange);
+    font-style: italic;
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+  }
+
+  h1 .accent::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--orange) 0%, var(--amber) 50%, transparent 100%);
+    border-radius: 2px;
+  }
+
+  .lede {
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--cream-dim);
+    max-width: 56ch;
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  .lede strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* CTAs */
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 30px;
+    background: var(--whatsapp);
+    color: #07291e;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: -0.005em;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    box-shadow:
+      0 10px 30px -8px rgba(37, 211, 102, 0.5),
+      0 2px 0 rgba(255,255,255,0.18) inset;
+  }
+
+  .btn-whatsapp:hover {
+    transform: translateY(-2px);
+    background: #2ee072;
+    box-shadow:
+      0 16px 40px -8px rgba(37, 211, 102, 0.65),
+      0 2px 0 rgba(255,255,255,0.22) inset;
+  }
+
+  .btn-whatsapp svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .cta-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--cream-mute);
+    text-transform: uppercase;
+  }
+
+  /* Hero grid */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  @media (min-width: 1000px) {
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.9fr;
+      gap: 70px;
+    }
+  }
+
+  .truck-frame {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    border: 1px solid var(--line);
+    box-shadow:
+      0 40px 80px -30px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(245, 127, 32, 0.08);
+  }
+
+  .truck-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .truck-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, transparent 50%, rgba(10, 24, 56, 0.35) 100%);
+    pointer-events: none;
+  }
+
+  .truck-badge {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    background: rgba(5, 13, 34, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(245, 127, 32, 0.3);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .truck-badge .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--whatsapp);
+    box-shadow: 0 0 10px var(--whatsapp);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  /* What it does */
+  .what {
+    padding: 60px 0 100px;
+    border-top: 1px solid var(--line);
+  }
+
+  .what-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream-mute);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .what-eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  @media (min-width: 720px) {
+    .features { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  }
+
+  .feature {
+    position: relative;
+    padding-top: 26px;
+  }
+
+  .feature .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--orange);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .feature h3 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+
+  .feature p {
+    font-size: 0.97rem;
+    line-height: 1.6;
+    color: var(--cream-dim);
+  }
+
+  .feature::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 36px;
+    height: 2px;
+    background: var(--orange);
+  }
+
+  /* Footer CTA */
+  .foot-cta {
+    border-top: 1px solid var(--line);
+    padding: 70px 0 60px;
+    text-align: center;
+  }
+
+  .foot-cta h2 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    max-width: 22ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .foot-cta p {
+    color: var(--cream-dim);
+    margin-bottom: 32px;
+    max-width: 50ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  footer {
+    padding: 30px 0 40px;
+    border-top: 1px solid var(--line);
+    color: var(--cream-mute);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .footer-inner a {
+    color: var(--cream-mute);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-inner a:hover { color: var(--orange); }
+
+  /* Fade-in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-1 { animation: fadeUp 0.8s ease 0.05s both; }
+  .fade-2 { animation: fadeUp 0.8s ease 0.18s both; }
+  .fade-3 { animation: fadeUp 0.8s ease 0.32s both; }
+  .fade-4 { animation: fadeUp 0.8s ease 0.46s both; }
+  .fade-5 { animation: fadeUp 0.8s ease 0.6s both; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 56px 0 70px; }
+    .what { padding: 50px 0 70px; }
+    .header-meta { display: none; }
+    h1 { margin-bottom: 28px; }
+    .lede { margin-bottom: 36px; }
+    .cta-row { gap: 16px; }
+    .btn-whatsapp { padding: 16px 24px; font-size: 0.98rem; width: 100%; justify-content: center; }
+    .cta-meta { width: 100%; text-align: left; }
+    .logo-wordmark { height: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="header-inner">
+      <div class="logo-shell">
+        <img src="assets/logo.png" alt="FletesX" class="logo-wordmark" />
+      </div>
+      <div class="header-meta">
+        <span class="dot"></span>
+        <span>En operación · Ecuador</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow fade-1">Software de coordinación logística</div>
+        <h1 class="fade-2">Un solo panel para tu <span class="accent">flota</span> y tus <span class="accent">terceros</span>.</h1>
+        <p class="lede fade-3">
+          FletesX es el <strong>centro de control</strong> para operadores de carga: planifica, despacha y rastrea cada viaje — propio o subcontratado — y captura la evidencia que tus auditorías exigen, todo desde un mismo lugar.
+        </p>
+        <div class="cta-row fade-4">
+          <a class="btn-whatsapp"
+             href="https://wa.me/593998055872?text=Estoy%20interesado%20en%20un%20demo%20de%20FletesX"
+             target="_blank"
+             rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.05 21.785h-.004c-1.997 0-3.946-.535-5.635-1.547l-.404-.24-4.198 1.1 1.12-4.087-.263-.42a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.436-9.884 9.892-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.892 6.994c-.003 5.45-4.437 9.884-9.88 9.884zm8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            <span>Solicitar un demo por WhatsApp</span>
+          </a>
+          <div class="cta-meta">
+            Respuesta directa<br />
+            <span style="color: var(--cream-dim);">+593 99 805 5872</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade-5">
+        <div class="truck-frame">
+          <img src="assets/truck.jpg" alt="Camión FletesX en ruta" />
+          <div class="truck-badge">
+            <span class="live-dot"></span>
+            <span>En ruta · GPS activo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="what">
+    <div class="what-eyebrow"><span>Qué hace FletesX</span></div>
+    <div class="features">
+      <div class="feature">
+        <span class="num">01</span>
+        <h3>Coordina flota propia y subcontratada</h3>
+        <p>Asigna cada flete al recurso correcto — tu camión o un tercero — sin perder visibilidad. Una sola cola de despacho para toda tu operación.</p>
+      </div>
+      <div class="feature">
+        <span class="num">02</span>
+        <h3>Rastreo y evidencia en tiempo real</h3>
+        <p>GPS, fotos con timestamp, recibos y firmas digitales sincronizan al panel central. Modo offline para rutas con baja conectividad.</p>
+      </div>
+      <div class="feature">
+        <span class="num">03</span>
+        <h3>Listo para auditorías BASC</h3>
+        <p>Sellos de seguridad, vetting de personal y reportes anuales se capturan dentro del flujo normal — no como un módulo aparte.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="foot-cta">
+    <h2>¿Listo para ver cómo se vería en tu operación?</h2>
+    <p>Agenda un demo personalizado. Te mostramos cómo FletesX se adapta a tu flota, tus rutas y tus auditorías.</p>
+    <a class="btn-whatsapp"
+       href="https://wa.me/593998055872?text=Estoy%20interesado%20en%20un%20demo%20de%20FletesX"
+       target="_blank"
+       rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.05 21.785h-.004c-1.997 0-3.946-.535-5.635-1.547l-.404-.24-4.198 1.1 1.12-4.087-.263-.42a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.436-9.884 9.892-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.892 6.994c-.003 5.45-4.437 9.884-9.88 9.884zm8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      <span>Solicitar un demo por WhatsApp</span>
+    </a>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 FletesX · Un producto Faroserv</div>
+      <div><a href="mailto:hola@fletesx.com">hola@fletesx.com</a></div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
