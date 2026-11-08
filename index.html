@@ -126,6 +126,48 @@
     animation: pulse 2.4s ease-in-out infinite;
   }
 
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .btn-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 20px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(245, 239, 226, 0.04);
+    color: var(--cream);
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.25s ease, border-color 0.25s ease,
+                background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .btn-login:hover {
+    transform: translateY(-1px);
+    border-color: rgba(245, 127, 32, 0.55);
+    background: rgba(245, 127, 32, 0.12);
+    box-shadow: 0 10px 26px -12px rgba(245, 127, 32, 0.55);
+  }
+
+  .btn-login svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   @keyframes pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.5; transform: scale(0.85); }
@@ -463,6 +505,7 @@
     .hero { padding: 56px 0 70px; }
     .what { padding: 50px 0 70px; }
     .header-meta { display: none; }
+    .btn-login { padding: 9px 16px; font-size: 0.86rem; }
     h1 { margin-bottom: 28px; }
     .lede { margin-bottom: 36px; }
     .cta-row { gap: 16px; }
@@ -481,9 +524,19 @@
       <div class="logo-shell">
         <img src="assets/logo.png" alt="FletesX" class="logo-wordmark" />
       </div>
-      <div class="header-meta">
-        <span class="dot"></span>
-        <span>En operación · Ecuador</span>
+      <div class="header-right">
+        <div class="header-meta">
+          <span class="dot"></span>
+          <span>En operación · Ecuador</span>
+        </div>
+        <a class="btn-login" href="https://app.fletesx.com" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          <span>Iniciar sesión</span>
+        </a>
       </div>
     </div>
   </header>
